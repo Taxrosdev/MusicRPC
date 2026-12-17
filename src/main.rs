@@ -4,7 +4,7 @@ use tabled::{Table, Tabled, settings::Style};
 
 use crate::{
     config::Config,
-    endpoints::{Endpoint, discord::DiscordEndpoint, osc::OscEndpoint},
+    endpoints::{AllEndpoints, Endpoint, discord::DiscordEndpoint, osc::OscEndpoint},
     player::Player,
 };
 
@@ -58,8 +58,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(())
         }
         Commands::Serve => {
-            let discord_endpoint = DiscordEndpoint::new(config.clone()).await?;
-            let osc_endpoint = OscEndpoint::new(config.clone()).await?;
+            let endpoint = AllEndpoints::new(config.clone()).await?;
 
             loop {
                 let all_players = Player::get_all().await?;
@@ -76,8 +75,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
 
                 if let Some(player) = players.first() {
-                    discord_endpoint.push(player).await?;
-                    osc_endpoint.push(player).await?;
+                    endpoint.push(player).await?;
                 }
 
                 tokio::time::sleep(Duration::from_millis(250)).await;

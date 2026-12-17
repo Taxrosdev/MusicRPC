@@ -27,11 +27,13 @@ impl Config {
         if !fs::exists(&config_path)? {
             let config = Config {
                 discord: DiscordConfig {
+                    enabled: true,
                     client_id: DEFAULT_CLIENT_ID.to_string(),
                     state: "%T".to_string(),
                     details: "%A".to_string(),
                 },
                 osc: OscConfig {
+                    enabled: false,
                     port: 9000,
                     template: "🎵%T by %A".to_string(),
                 },
@@ -50,6 +52,7 @@ impl Config {
 
 #[derive(serde::Deserialize, serde::Serialize)]
 pub struct DiscordConfig {
+    pub enabled: bool,
     pub client_id: String,
     pub state: String,
     pub details: String,
@@ -57,6 +60,7 @@ pub struct DiscordConfig {
 
 #[derive(serde::Deserialize, serde::Serialize)]
 pub struct OscConfig {
+    pub enabled: bool,
     pub port: u16,
     pub template: String,
 }
