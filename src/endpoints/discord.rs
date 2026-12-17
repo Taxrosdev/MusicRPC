@@ -5,7 +5,7 @@ use std::{
     path::PathBuf,
     process::id,
     sync::Arc,
-    time::{Duration, SystemTime},
+    time::SystemTime,
 };
 use tokio::{fs, net::UnixStream, sync::Mutex};
 
@@ -93,10 +93,10 @@ async fn connect(config: &Config) -> io::Result<Option<UnixStream>> {
                     .as_encoded_bytes()
                     .starts_with(b"discord-ipc")
                 {
-                    path = Some(this_path.path())
+                    path = Some(this_path.path());
                 }
             }
-        };
+        }
     }
 
     // Connect

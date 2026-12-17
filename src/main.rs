@@ -49,7 +49,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     name: player.get_name().await?,
                     id: player.get_id().await?,
                     whitelisted: if is_whitelisted { '✅' } else { '❌' },
-                })
+                });
             }
 
             let table = Table::new(data).with(Style::psql()).to_string();
@@ -72,7 +72,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         continue;
                     }
 
-                    players.push(player)
+                    players.push(player);
                 }
 
                 if let Some(player) = players.first() {

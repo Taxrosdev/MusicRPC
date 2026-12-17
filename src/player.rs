@@ -3,9 +3,8 @@ use zbus::{Connection, OwnedVariant, Proxy, fdo::DBusProxy, names::OwnedBusName}
 
 #[derive(Debug)]
 pub struct Player<'a> {
-    name: OwnedBusName,
     base_proxy: Proxy<'a>,
-    player_proxy: Proxy<'a>,
+    proxy: Proxy<'a>,
 }
 
 impl Player<'_> {
@@ -18,15 +17,11 @@ impl Player<'_> {
     }
 
     pub async fn get_position(&self) -> zbus::Result<i64> {
-        Ok(self.player_proxy.get_property::<i64>("Position").await? / 1000)
+        Ok(self.proxy.get_property::<i64>("Position").await? / 1000)
     }
 
     pub async fn is_playing(&self) -> zbus::Result<bool> {
-        Ok(self
-            .player_proxy
-            .get_property::<String>("PlaybackStatus")
-            .await?
-            == "Playing")
+        Ok(self.proxy.get_property::<String>("PlaybackStatus").await? == "Playing")
     }
 
     pub async fn get_all<'a>() -> zbus::Result<Vec<Player<'a>>> {
@@ -42,7 +37,7 @@ impl Player<'_> {
                 "org.mpris.MediaPlayer2",
             )
             .await?;
-            let player_proxy = Proxy::new(
+            let proxy = Proxy::new(
                 &conn,
                 name.clone(),
                 "/org/mpris/MediaPlayer2",
@@ -50,11 +45,7 @@ impl Player<'_> {
             )
             .await?;
 
-            players.push(Player {
-                name,
-                base_proxy,
-                player_proxy,
-            });
+            players.push(Player { base_proxy, proxy });
         }
 
         Ok(players)
@@ -62,7 +53,7 @@ impl Player<'_> {
 
     pub async fn get_metadata(&self) -> zbus::Result<Metadata> {
         let raw = self
-            .player_proxy
+            .proxy
             .get_property::<HashMap<String, OwnedVariant>>("Metadata")
             .await?;
 
