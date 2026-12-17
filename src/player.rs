@@ -24,21 +24,19 @@ impl Player<'_> {
         Ok(self.proxy.get_property::<String>("PlaybackStatus").await? == "Playing")
     }
 
-    pub async fn get_all<'a>() -> zbus::Result<Vec<Player<'a>>> {
-        let conn = zbus::Connection::session().await?;
-
+    pub async fn get_all<'a>(conn: &zbus::Connection) -> zbus::Result<Vec<Player<'a>>> {
         let mut players = Vec::new();
 
-        for name in get_player_names(&conn).await? {
+        for name in get_player_names(conn).await? {
             let base_proxy = Proxy::new(
-                &conn,
+                conn,
                 name.clone(),
                 "/org/mpris/MediaPlayer2",
                 "org.mpris.MediaPlayer2",
             )
             .await?;
             let proxy = Proxy::new(
-                &conn,
+                conn,
                 name.clone(),
                 "/org/mpris/MediaPlayer2",
                 "org.mpris.MediaPlayer2.Player",

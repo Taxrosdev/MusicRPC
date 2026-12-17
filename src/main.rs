@@ -4,7 +4,7 @@ use tabled::{Table, Tabled, settings::Style};
 
 use crate::{
     config::Config,
-    endpoints::{AllEndpoints, Endpoint, discord::DiscordEndpoint, osc::OscEndpoint},
+    endpoints::{AllEndpoints, Endpoint},
     player::Player,
 };
 
@@ -37,10 +37,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
 
     let config = Arc::new(Config::get_config()?);
+    let conn = zbus::Connection::session().await?;
 
     match args.subcommands {
         Commands::List => {
-            let players = Player::get_all().await?;
+            let players = Player::get_all(&conn).await?;
             let mut data = Vec::new();
             for player in players {
                 let is_whitelisted = config.players.contains(&player.get_id().await?);
@@ -61,7 +62,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             let endpoint = AllEndpoints::new(config.clone()).await?;
 
             loop {
-                let all_players = Player::get_all().await?;
+                let all_players = Player::get_all(&conn).await?;
                 let mut players = Vec::new();
                 for player in all_players {
                     if !config.players.contains(&player.get_id().await?) {
