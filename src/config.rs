@@ -35,7 +35,7 @@ impl Config {
                     port: 9000,
                     template: "🎵%T by %A".to_string(),
                 },
-                players: Vec::new(),
+                players: vec!["spotify".to_string(), "dev.atunex.Deezer".to_string()],
             };
             fs::write(
                 &config_path,
